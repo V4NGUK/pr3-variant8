@@ -1,0 +1,16 @@
+/build*/
+/out/
+/.vs/
+/.idea/
+/.vscode/
+*.user
+*.suo
+*.obj
+*.o
+*.exe
+*.pdb
+*.ilk
+*.bin
+*.pdf
+*.zip
+__pycache__/
