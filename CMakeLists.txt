@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(uvm src/parser.cpp src/cli.cpp)
+add_library(uvm src/parser.cpp src/cli.cpp src/codec.cpp src/io.cpp)
 target_include_directories(uvm PUBLIC src)
 if(MSVC)
     target_compile_options(uvm PUBLIC /W4 /WX /permissive- /utf-8)

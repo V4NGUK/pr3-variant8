@@ -1,4 +1,5 @@
 #include "cli.hpp"
+#include "codec.hpp"
 #include "parser.hpp"
 #include "test_support.hpp"
 
@@ -46,12 +47,40 @@ void cli_tests() {
     test::rejects([] { uvm::operand_limit(static_cast<uvm::Opcode>(0)); }, "Unknown opcode");
 }
 
+void codec_tests() {
+    const std::array instructions{uvm::Instruction{uvm::Opcode::load, 240},
+        uvm::Instruction{uvm::Opcode::read, 95}, uvm::Instruction{uvm::Opcode::store, 368},
+        uvm::Instruction{uvm::Opcode::less_equal, 606}};
+    const std::array expected{uvm::EncodedInstruction{0x42, 0x78, 0, 0},
+        uvm::EncodedInstruction{0xC3, 0x2F, 0, 0}, uvm::EncodedInstruction{0x7A, 0xB8, 0, 0},
+        uvm::EncodedInstruction{0x4D, 0x2F, 0x01, 0}};
+    for (std::size_t i = 0; i < instructions.size(); ++i) {
+        test::require(uvm::encode(instructions[i]) == expected[i], "Specification bytes");
+    }
+    test::require(uvm::format_bytes(instructions[0]) == "0x42, 0x78, 0x00, 0x00", "Hex formatting");
+    test::require(uvm::encode(uvm::Program{}).empty(), "Empty encoding");
+    test::require(uvm::encode({uvm::Opcode::load, 255}) == uvm::EncodedInstruction{0xC2, 0x7F, 0, 0},
+        "Maximum constant bytes");
+    test::require(uvm::encode({uvm::Opcode::read, 65535}) == uvm::EncodedInstruction{0xC3, 0xFF, 0x7F, 0},
+        "Maximum offset bytes");
+    test::require(uvm::encode({uvm::Opcode::store, 262143}) == uvm::EncodedInstruction{0xFA, 0xFF, 0xFF, 1},
+        "Maximum address bytes");
+    for (const auto opcode : {uvm::Opcode::load, uvm::Opcode::read, uvm::Opcode::store, uvm::Opcode::less_equal}) {
+        const auto bytes = uvm::encode({opcode, 0});
+        test::require(bytes[0] == static_cast<std::uint8_t>(opcode) && bytes[1] == 0
+            && bytes[2] == 0 && bytes[3] == 0, "Zero operand bytes");
+        test::rejects([opcode] { uvm::encode_word({opcode, uvm::operand_limit(opcode) + 1}); }, "field width");
+    }
+    test::rejects([] { uvm::encode_word({static_cast<uvm::Opcode>(0), 0}); }, "Unknown opcode");
+}
+
 }
 
 int main() {
     try {
         parser_tests();
         cli_tests();
+        codec_tests();
         std::cout << std::format("Passed {} checks\n", test::checks);
         return 0;
     } catch (const std::exception& error) {

@@ -1,4 +1,6 @@
 #include "cli.hpp"
+#include "codec.hpp"
+#include "io.hpp"
 #include "parser.hpp"
 
 #include <format>
@@ -15,18 +17,20 @@ int run(const uvm::Arguments& arguments) {
     }
     try {
         const auto options = uvm::assembler_options(arguments);
+        uvm::ensure_distinct_files(options.source, options.output);
         std::ifstream source(options.source);
         if (!source) {
             throw std::runtime_error("Cannot open source program");
         }
         const auto program = uvm::parse(source);
-        std::cout << std::format("Parsed instructions: {}\n", program.size());
+        const auto bytes = uvm::encode(program);
+        uvm::write_binary(options.output, bytes);
+        std::cout << std::format("Assembled instructions: {}\n", program.size());
         if (options.test) {
             for (const auto& instruction : program) {
-                std::cout << uvm::format_fields(instruction) << '\n';
+                std::cout << uvm::format_bytes(instruction) << '\n';
             }
         }
-        std::cout << "Stage 1: binary output is not generated yet.\n";
         return 0;
     } catch (const std::exception& error) {
         std::cerr << std::format("Error: {}\n", error.what());
