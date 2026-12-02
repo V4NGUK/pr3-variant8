@@ -1,0 +1,18 @@
+file(MAKE_DIRECTORY "${WORK_DIR}")
+set(BINARY "${WORK_DIR}/${EXAMPLE}.bin")
+set(DUMP "${WORK_DIR}/${EXAMPLE}.csv")
+execute_process(COMMAND "${ASSEMBLER}" "${SOURCE_DIR}/examples/${EXAMPLE}.asm" "${BINARY}"
+    RESULT_VARIABLE code ERROR_VARIABLE err OUTPUT_QUIET)
+if(NOT code STREQUAL "0")
+    message(FATAL_ERROR "${EXAMPLE}: assembly failed: ${err}")
+endif()
+execute_process(COMMAND "${INTERPRETER}" "${BINARY}" "${DUMP}" "${FIRST}" "${LAST}"
+    RESULT_VARIABLE code ERROR_VARIABLE err OUTPUT_QUIET)
+if(NOT code STREQUAL "0")
+    message(FATAL_ERROR "${EXAMPLE}: execution failed: ${err}")
+endif()
+file(READ "${DUMP}" actual)
+file(READ "${SOURCE_DIR}/examples/expected/${EXAMPLE}.csv" expected)
+if(NOT actual STREQUAL expected)
+    message(FATAL_ERROR "${EXAMPLE}: CSV mismatch: ${actual}")
+endif()

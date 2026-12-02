@@ -36,7 +36,8 @@ void Machine::execute(const Instruction& instruction) {
         memory_[instruction.operand] = accumulator_;
         break;
     case Opcode::less_equal:
-        throw std::runtime_error("Comparison execution is not implemented until stage 4");
+        memory_[instruction.operand] = memory_[instruction.operand] <= accumulator_ ? 1U : 0U;
+        break;
     }
 }
 

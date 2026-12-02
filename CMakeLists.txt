@@ -19,6 +19,16 @@ add_executable(interpreter src/interpreter_main.cpp)
 target_link_libraries(interpreter PRIVATE uvm)
 
 include(CTest)
+function(add_example_test name first last)
+    add_test(NAME ${name}_example COMMAND ${CMAKE_COMMAND}
+        -DASSEMBLER=$<TARGET_FILE:assembler>
+        -DINTERPRETER=$<TARGET_FILE:interpreter>
+        -DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
+        -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/example-tests/$<CONFIG>
+        -DEXAMPLE=${name} -DFIRST=${first} -DLAST=${last}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example_test.cmake)
+endfunction()
+
 if(BUILD_TESTING)
     add_executable(unit_tests tests/unit_tests.cpp)
     target_link_libraries(unit_tests PRIVATE uvm)
@@ -37,4 +47,5 @@ if(BUILD_TESTING)
         -DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
         -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/interpreter-tests/$<CONFIG>
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/interpreter_cli_tests.cmake)
+    add_example_test(compare 600 602)
 endif()

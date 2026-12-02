@@ -50,7 +50,22 @@ void memory_tests() {
         "PC 2: Effective read address");
     test::rejects([] { uvm::Machine bad({0, 0, 0, 0}); bad.run(); }, "PC 0: Unknown opcode");
     test::rejects([] { uvm::Machine bad({0x42, 0x80, 0, 0}); bad.run(); }, "reserved");
-    test::rejects([] { execute("mem[600]=(mem[600]<=acc)"); }, "stage 4");
+}
+
+void comparison_tests() {
+    for (const auto left : {0, 1, 7, 128, 255}) {
+        for (const auto right : {0, 1, 7, 128, 255}) {
+            const auto machine = execute(std::format(
+                "acc=99\nmem[601]=acc\nacc={}\nmem[600]=acc\nacc={}\nmem[600]=(mem[600]<=acc)", left, right));
+            test::require(machine.read_memory(600) == (left <= right ? 1U : 0U), "Comparison result");
+            test::require(machine.accumulator() == static_cast<std::uint32_t>(right), "Comparison preserves acc");
+            test::require(machine.read_memory(601) == 99, "Comparison preserves adjacent memory");
+        }
+    }
+    const auto maximum = execute("acc=255\nmem[262143]=acc\nmem[262143]=(mem[262143]<=acc)");
+    test::require(maximum.read_memory(262143) == 1, "Comparison at last address");
+    const auto code = execute("acc=0\nacc=mem[acc+0]\nmem[600]=acc\nacc=1\nmem[600]=(mem[600]<=acc)");
+    test::require(code.read_memory(600) == 0, "Comparison of values read from code memory");
 }
 
 void dump_tests() {
@@ -86,6 +101,7 @@ int main() {
     try {
         decoding_tests();
         memory_tests();
+        comparison_tests();
         dump_tests();
         options_tests();
         std::cout << std::format("Passed {} VM checks\n", test::checks);
