@@ -6,6 +6,8 @@
 
 namespace uvm {
 
+inline constexpr std::uint32_t memory_size = 1U << 18;
+
 enum class Opcode : std::uint32_t {
     load = 66,
     read = 67,

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <cstdint>
 #include <vector>
 
 namespace uvm {
@@ -14,6 +15,15 @@ struct AssemblerOptions {
 };
 
 AssemblerOptions assembler_options(const Arguments& arguments);
+
+struct InterpreterOptions {
+    std::filesystem::path source;
+    std::filesystem::path output;
+    std::uint32_t first;
+    std::uint32_t last;
+};
+
+InterpreterOptions interpreter_options(const Arguments& arguments);
 
 template <typename Character>
 Arguments command_arguments(int count, Character* values[]) {

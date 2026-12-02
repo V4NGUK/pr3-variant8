@@ -27,4 +27,23 @@ void write_binary(const std::filesystem::path& path, const Bytes& bytes) {
     }
 }
 
+Bytes read_binary(const std::filesystem::path& path) {
+    std::ifstream input(path, std::ios::binary);
+    if (!input) {
+        throw std::runtime_error("Cannot open binary program");
+    }
+    Bytes bytes;
+    char byte = 0;
+    while (input.get(byte)) {
+        if (bytes.size() == static_cast<std::size_t>(memory_size) * 4) {
+            throw std::runtime_error("Program exceeds memory capacity");
+        }
+        bytes.push_back(static_cast<std::uint8_t>(static_cast<unsigned char>(byte)));
+    }
+    if (input.bad() || (input.fail() && !input.eof())) {
+        throw std::runtime_error("Cannot read binary program");
+    }
+    return bytes;
+}
+
 }

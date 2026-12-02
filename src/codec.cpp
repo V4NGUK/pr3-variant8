@@ -21,7 +21,19 @@ EncodedInstruction encode(const Instruction& instruction) {
     return bytes;
 }
 
+Instruction decode_word(std::uint32_t word) {
+    const auto opcode = static_cast<Opcode>(word & 0x7F);
+    const auto operand = word >> 7;
+    if (operand > operand_limit(opcode)) {
+        throw std::runtime_error("Nonzero reserved instruction bits");
+    }
+    return {opcode, operand};
+}
+
 Bytes encode(const Program& program) {
+    if (program.size() > memory_size) {
+        throw std::runtime_error("Program exceeds memory capacity");
+    }
     Bytes result;
     for (const auto& instruction : program) {
         const auto bytes = encode(instruction);
